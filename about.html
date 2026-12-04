@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Us — CaliberAlpha</title>
+    <meta
+      name="description"
+      content="About CaliberAlpha — ambient technology research and development."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <style>
+      :root {
+        --bg: #ddd;
+        --text: #111;
+        --muted: #444;
+        --card-bg: #f2f2f2;
+        --card-border: #bdbdbd;
+        --accent: #003380;
+        --nav-overlay: rgba(221, 221, 221, 0.55);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111;
+          --text: #ddd;
+          --muted: #b8b8b8;
+          --card-bg: #1a1a1a;
+          --card-border: #404040;
+          --accent: #6ea8ff;
+          --nav-overlay: rgba(17, 17, 17, 0.55);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      .page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 24px 72px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        width: 100%;
+        margin-bottom: 56px;
+      }
+
+      .brand-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .logo {
+        display: block;
+        width: 52px;
+        height: 52px;
+        flex: 0 0 auto;
+      }
+
+      .brand {
+        font-size: 1.7rem;
+        line-height: 1;
+        letter-spacing: 0.01em;
+        color: var(--text);
+        user-select: none;
+      }
+
+      .brand .caliber {
+        font-weight: 700;
+      }
+
+      .brand .alpha {
+        font-weight: 300;
+        margin-left: 2px;
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .nav-toggle {
+        display: none;
+      }
+
+      .site-nav a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        padding: 10px 2px;
+        border-bottom: 1px solid var(--muted);
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease;
+        white-space: nowrap;
+      }
+
+      .site-nav a:hover,
+      .site-nav a:focus-visible {
+        color: var(--text);
+        border-color: var(--text);
+        outline: none;
+      }
+
+      .content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      h1 {
+        margin: 0 0 20px;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+
+      .intro {
+        margin: 0;
+        max-width: 900px;
+        font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+        line-height: 1.7;
+        color: var(--text);
+      }
+
+      .team {
+        margin-top: 48px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .member {
+        aspect-ratio: 1 / 1;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-height: 220px;
+      }
+
+      .member-name {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text);
+      }
+
+      .member-role {
+        margin: 10px 0 0;
+        font-size: 0.95rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .accent-line {
+        width: 40px;
+        height: 3px;
+        background: var(--accent);
+        margin-bottom: auto;
+      }
+
+      .site-footer {
+        width: 100%;
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--card-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .site-footer a {
+        color: var(--text);
+        text-decoration: none;
+        border-bottom: 1px solid var(--muted);
+        padding-bottom: 2px;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .site-footer a:hover,
+      .site-footer a:focus-visible {
+        color: var(--text);
+        border-color: var(--text);
+        outline: none;
+      }
+
+      .site-footer .copyright {
+        margin: 0;
+      }
+
+      @media (max-width: 980px) {
+        .team {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 560px) {
+        .page {
+          padding: 24px 20px 56px;
+        }
+
+        .site-header {
+          align-items: flex-start;
+          margin-bottom: 40px;
+        }
+
+        .brand-wrap {
+          gap: 12px;
+        }
+
+        .logo {
+          width: 44px;
+          height: 44px;
+        }
+
+        .brand {
+          font-size: 1.45rem;
+        }
+
+        .team {
+          grid-template-columns: 1fr;
+        }
+
+        .member {
+          min-height: 180px;
+        }
+
+        .site-footer {
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          gap: 10px;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .nav-toggle {
+          display: inline-flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 5px;
+          width: 44px;
+          height: 44px;
+          padding: 10px;
+          margin: 0;
+          background: transparent;
+          border: 0;
+          cursor: pointer;
+          position: relative;
+          z-index: 1002;
+          color: var(--text);
+        }
+
+        .nav-toggle span {
+          display: block;
+          width: 100%;
+          height: 2px;
+          border-radius: 2px;
+          background: var(--text);
+          transition:
+            transform 0.3s ease,
+            opacity 0.3s ease;
+        }
+
+        .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+          transform: translateY(7px) rotate(45deg);
+        }
+
+        .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+          opacity: 0;
+        }
+
+        .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+          transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .site-nav {
+          position: fixed;
+          inset: 0;
+          z-index: 1001;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 2rem;
+          padding: 88px 24px 40px;
+          background: var(--nav-overlay);
+          -webkit-backdrop-filter: blur(20px);
+          backdrop-filter: blur(20px);
+          opacity: 0;
+          visibility: hidden;
+          transform: scale(1.05);
+          transition:
+            opacity 0.3s ease,
+            transform 0.3s ease,
+            visibility 0.3s ease;
+        }
+
+        .site-nav.open {
+          opacity: 1;
+          visibility: visible;
+          transform: scale(1);
+        }
+
+        .site-nav a {
+          font-size: 1.6rem;
+          padding: 12px 4px;
+          border-bottom-color: transparent;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div
+        hx-get="partials/header.html"
+        hx-trigger="load"
+        hx-swap="outerHTML"
+      ></div>
+
+      <div class="content">
+        <p class="eyebrow">About Us</p>
+        <p class="intro">
+          CaliberAlpha specializes in ambient technology and is currently
+          researching and developing a new input device.
+        </p>
+
+        <section class="team" aria-label="Team">
+          <article class="member">
+            <div class="accent-line" aria-hidden="true"></div>
+            <h2 class="member-name">Daniel Shamany</h2>
+            <p class="member-role">CEO</p>
+          </article>
+
+          <article class="member">
+            <div class="accent-line" aria-hidden="true"></div>
+            <h2 class="member-name">Lotus Saxe</h2>
+            <p class="member-role">CTO</p>
+          </article>
+
+          <article class="member">
+            <div class="accent-line" aria-hidden="true"></div>
+            <h2 class="member-name">Peder Andersson</h2>
+            <p class="member-role">Firmware</p>
+          </article>
+
+          <article class="member">
+            <div class="accent-line" aria-hidden="true"></div>
+            <h2 class="member-name">Max Rangner</h2>
+            <p class="member-role">Product and Design</p>
+          </article>
+        </section>
+      </div>
+
+      <div
+        hx-get="partials/footer.html"
+        hx-trigger="load"
+        hx-swap="outerHTML"
+      ></div>
+    </main>
+  </body>
+</html>

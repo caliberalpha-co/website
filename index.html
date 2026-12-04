@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CaliberAlpha</title>
+  <meta name="description" content="CaliberAlpha — A wearable input device for a less intrusive, more capable user.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=Oxanium:wght@500;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <style>
+    :root {
+      --text: #f5f7fa;
+      --muted: rgba(245, 247, 250, 0.88);
+      --card-bg: rgba(12, 16, 22, 0.38);
+      --card-border: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background-color: #1a1f26;
+      overflow-x: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Rotating background layers */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+    }
+
+    .bg-layer.active {
+      opacity: 1;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.26) 38%, rgba(0, 0, 0, 0.55) 100%),
+        radial-gradient(ellipse at 50% 30%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.32) 100%);
+      pointer-events: none;
+    }
+
+    .page {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 28px 40px;
+    }
+
+    /* Company header */
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-toggle {
+      display: none;
+    }
+
+    .site-nav a {
+      color: rgba(255, 255, 255, 0.92);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 10px 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      transition: color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .site-nav a:hover,
+    .site-nav a:focus-visible {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.9);
+      outline: none;
+    }
+
+    .logo {
+      display: block;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .brand {
+      font-size: 1.7rem;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+      user-select: none;
+    }
+
+    .brand .caliber {
+      font-weight: 700;
+    }
+
+    .brand .alpha {
+      font-weight: 300;
+      margin-left: 2px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* Hero */
+    .hero {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 16px 24px;
+    }
+
+    .hero-inner {
+      width: 100%;
+      max-width: 1040px;
+      margin: auto;
+      text-align: center;
+      padding: 36px 24px 34px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      backdrop-filter: blur(10px) saturate(110%);
+      -webkit-backdrop-filter: blur(10px) saturate(110%);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .asset-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      width: 100%;
+      overflow: visible;
+    }
+
+    /* Keep the placeholder image fully visible within its frame */
+    .asset {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 300px;
+      max-height: 300px;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 12px;
+      transition: filter 1s ease, opacity 1s ease;
+      filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Contrast modes toggled by JS to keep the bracelet visible against the active background */
+    .asset.contrast-light {
+      filter: brightness(1.35) saturate(1.15) drop-shadow(0 0 2px rgba(255, 255, 255, 0.75)) drop-shadow(0 10px 28px rgba(0, 0, 0, 0.5));
+    }
+
+    .asset.contrast-dark {
+      filter: brightness(0.72) saturate(1.1) drop-shadow(0 0 2px rgba(0, 0, 0, 0.55)) drop-shadow(0 10px 28px rgba(0, 0, 0, 0.35));
+    }
+
+    .tagline {
+      margin: 0;
+      font-family: 'Oxanium', 'Inter', system-ui, sans-serif;
+      font-size: clamp(2rem, 4.8vw, 3.8rem);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-wrap: balance;
+      /* Linear gradient derived from the placeholder bracelet; inverted when the background is dark */
+      background-image: var(--tagline-gradient, linear-gradient(110deg, #a6a6a6 0%, #c8c8c8 35%, #dddddd 50%, #c8c8c8 65%, #a6a6a6 100%));
+      background-size: 300% 100%;
+      background-position: 0% 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      /* Shadow is set in JS based on background contrast */
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+      animation: tagline-spotlight 12s linear infinite;
+      transition: text-shadow 1s ease;
+    }
+
+    @keyframes tagline-spotlight {
+      0% {
+        background-position: 120% 50%;
+      }
+      100% {
+        background-position: -20% 50%;
+      }
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .site-footer a {
+      color: rgba(255, 255, 255, 0.92);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      padding-bottom: 2px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .site-footer a:hover,
+    .site-footer a:focus-visible {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.9);
+      outline: none;
+    }
+
+    .site-footer .copyright {
+      margin: 0;
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 20px 18px 28px;
+      }
+      .site-header {
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .brand-wrap {
+        gap: 12px;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+      }
+      .brand {
+        font-size: 1.45rem;
+      }
+      .hero-inner {
+        padding: 28px 18px 26px;
+      }
+      .site-footer {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .nav-toggle {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 44px;
+        height: 44px;
+        padding: 10px;
+        margin: 0;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        position: relative;
+        z-index: 1002;
+      }
+
+      .nav-toggle span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.92);
+        transition: transform 0.3s ease, opacity 0.3s ease;
+      }
+
+      .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+      }
+
+      .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+      }
+
+      .site-nav {
+        position: fixed;
+        inset: 0;
+        z-index: 1001;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        padding: 88px 24px 40px;
+        background: rgba(0, 0, 0, 0.5);
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(1.05);
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+      }
+
+      .site-nav.open {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1);
+      }
+
+      .site-nav a {
+        font-size: 1.6rem;
+        padding: 12px 4px;
+        border-bottom-color: transparent;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-layer active" id="bg-a" data-scene="Beach Cities"></div>
+    <div class="bg-layer" id="bg-b"></div>
+  </div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <div class="page">
+    <div hx-get="partials/header.html" hx-trigger="load" hx-swap="outerHTML"></div>
+
+    <main class="hero">
+      <div class="hero-inner">
+        <div class="asset-wrap">
+          <img class="asset" src="assets/bracelet.gif" alt="CaliberAlpha 3D bracelet outline">
+        </div>
+        <p class="tagline" id="tagline">A wearable input device for a less intrusive, more capable user.</p>
+      </div>
+    </main>
+
+    <div hx-get="partials/footer.html" hx-trigger="load" hx-swap="outerHTML"></div>
+  </div>
+
+  <script>
+    // Rotating backgrounds — free-to-use photos from Unsplash.
+    const scenes = [
+      {
+        name: 'Popular Downtowns',
+        url: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1920&q=80',
+        contrast: 'contrast-light'
+      },
+      {
+        name: 'Remote Vacation Spots',
+        url: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=80',
+        contrast: 'contrast-light'
+      },
+      {
+        name: 'Rough Terrain',
+        url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80',
+        contrast: 'contrast-light'
+      }
+    ];
+
+    const layerA = document.getElementById('bg-a');
+    const layerB = document.getElementById('bg-b');
+    const asset = document.querySelector('.asset');
+    const tagline = document.getElementById('tagline');
+    let index = 0;
+    let showingA = true;
+
+    function setLayer(layer, url, name) {
+      layer.style.backgroundImage = "url('" + url + "')";
+      if (name) layer.dataset.scene = name;
+    }
+
+    function setAssetContrast(scene) {
+      asset.classList.remove('contrast-dark', 'contrast-light');
+      asset.classList.add(scene.contrast);
+      // Provisional contrast until the background image is sampled.
+      isDarkBackground = scene.contrast === 'contrast-light';
+      applyTaglineGradient();
+    }
+
+    // The tagline gradient is derived from the placeholder bracelet's tones,
+    // clamped to the #333–#ddd grayscale range.
+    const MIN_TONE = 0x33; // #333
+    const MAX_TONE = 0xdd; // #ddd
+    let placeholderTone = 0.5;
+    let isDarkBackground = false;
+    let shadowColor = 'rgb(26,26,26)';
+
+    const toneCanvas = document.createElement('canvas');
+    const toneCtx = toneCanvas.getContext('2d', { willReadFrequently: true });
+    const backgroundCanvas = document.createElement('canvas');
+    const backgroundCtx = backgroundCanvas.getContext('2d', { willReadFrequently: true });
+
+    function applyTaglineGradient() {
+      // Complement the placeholder's tone: a dark bracelet gets light text,
+      // a light bracelet gets dark text.
+      const complementTone = 1 - placeholderTone;
+      const center = Math.round(MIN_TONE + (MAX_TONE - MIN_TONE) * complementTone);
+      const spread = 34;
+      const dark = Math.max(MIN_TONE, center - spread);
+      const mid = center;
+      const light = Math.min(MAX_TONE, center + spread);
+      // A bright spotlight band in the middle, seamless for continuous motion.
+      const spotlight = Math.min(MAX_TONE, light + 12);
+
+      const rgb = function (v) { return 'rgb(' + v + ',' + v + ',' + v + ')'; };
+      tagline.style.setProperty('--tagline-gradient',
+        'linear-gradient(110deg, ' +
+          rgb(dark) + ' 0%, ' +
+          rgb(mid) + ' 35%, ' +
+          rgb(spotlight) + ' 50%, ' +
+          rgb(mid) + ' 65%, ' +
+          rgb(dark) + ' 100%)');
+
+      // The shadow color is sampled from the background image.
+      tagline.style.textShadow = '0 2px 14px ' + shadowColor;
+    }
+
+    function deriveToneFromPlaceholder(image) {
+      try {
+        toneCanvas.width = 96;
+        toneCanvas.height = 96;
+        toneCtx.clearRect(0, 0, toneCanvas.width, toneCanvas.height);
+        toneCtx.drawImage(image, 0, 0, toneCanvas.width, toneCanvas.height);
+
+        const data = toneCtx.getImageData(0, 0, toneCanvas.width, toneCanvas.height).data;
+        let sum = 0;
+        let count = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] > 32) {
+            // Perceived luminance of the visible bracelet pixels.
+            sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            count += 1;
+          }
+        }
+
+        // Map the bracelet's luminance onto the #333–#ddd range.
+        if (count > 0) {
+          placeholderTone = Math.min(1, Math.max(0, (sum / count) / 255));
+        }
+      } catch (error) {
+        // Canvas can be tainted when the page is opened directly from file://.
+        // Fall back to the placeholder's known dark tone in that case.
+        placeholderTone = 0.125;
+      }
+      applyTaglineGradient();
+    }
+
+    function deriveShadowFromBackground(image) {
+      try {
+        backgroundCanvas.width = 64;
+        backgroundCanvas.height = 36;
+        backgroundCtx.clearRect(0, 0, backgroundCanvas.width, backgroundCanvas.height);
+        backgroundCtx.drawImage(image, 0, 0, backgroundCanvas.width, backgroundCanvas.height);
+
+        const data = backgroundCtx.getImageData(0, 0, backgroundCanvas.width, backgroundCanvas.height).data;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        let count = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+          count += 1;
+        }
+
+        let shadowR = Math.round(r / count);
+        let shadowG = Math.round(g / count);
+        let shadowB = Math.round(b / count);
+
+        const luminance = function (red, green, blue) {
+          return (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+        };
+
+        const textTone = Math.round(MIN_TONE + (MAX_TONE - MIN_TONE) * (1 - placeholderTone));
+        const textLuminance = textTone / 255;
+        const shadowLuminance = luminance(shadowR, shadowG, shadowB);
+
+        // Keep the background-derived hue, but push its lightness away from the
+        // tagline when they would otherwise be too close.
+        if (Math.abs(shadowLuminance - textLuminance) < 0.3) {
+          if (textLuminance > 0.5) {
+            shadowR = Math.round(shadowR * 0.35);
+            shadowG = Math.round(shadowG * 0.35);
+            shadowB = Math.round(shadowB * 0.35);
+          } else {
+            shadowR = Math.round(221 + (shadowR - 221) * 0.35);
+            shadowG = Math.round(221 + (shadowG - 221) * 0.35);
+            shadowB = Math.round(221 + (shadowB - 221) * 0.35);
+          }
+        }
+
+        shadowColor = 'rgb(' + shadowR + ',' + shadowG + ',' + shadowB + ')';
+      } catch (error) {
+        // Fall back to a neutral shadow if the background cannot be sampled.
+        shadowColor = isDarkBackground ? 'rgb(26,26,26)' : 'rgb(64,64,64)';
+      }
+      applyTaglineGradient();
+    }
+
+    function applySceneStyle(scene, image) {
+      setAssetContrast(scene);
+
+      if (image) {
+        deriveShadowFromBackground(image);
+        return;
+      }
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () { deriveShadowFromBackground(img); };
+      img.onerror = function () { applyTaglineGradient(); };
+      img.src = scene.url;
+    }
+
+    function showScene(nextIndex) {
+      const scene = scenes[nextIndex];
+      const incoming = showingA ? layerB : layerA;
+      const outgoing = showingA ? layerA : layerB;
+      setLayer(incoming, scene.url, scene.name);
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        incoming.classList.add('active');
+        outgoing.classList.remove('active');
+        applySceneStyle(scene, img);
+        showingA = !showingA;
+      };
+      img.onerror = function () {
+        // Keep the current background if an image fails to load.
+        incoming.classList.remove('active');
+      };
+      img.src = scene.url;
+    }
+
+    // Preload each background so transitions are seamless.
+    scenes.forEach(function (scene) {
+      const img = new Image();
+      img.src = scene.url;
+    });
+
+    // Derive the tagline's tonal range from the placeholder bracelet image.
+    const placeholderImage = new Image();
+    placeholderImage.onload = function () { deriveToneFromPlaceholder(placeholderImage); };
+    placeholderImage.src = 'assets/bracelet.gif';
+
+    setLayer(layerA, scenes[0].url, scenes[0].name);
+    layerA.classList.add('active');
+    applySceneStyle(scenes[0]);
+
+    function nextScene() {
+      index = (index + 1) % scenes.length;
+      showScene(index);
+    }
+
+    // Change the background every minute.
+    setInterval(nextScene, 60000);
+
+    // Triple-clicking the background changes it immediately.
+    document.addEventListener('click', function (event) {
+      if (event.detail === 3) {
+        nextScene();
+      }
+    });
+  </script>
+</body>
+</html>

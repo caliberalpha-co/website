@@ -1,0 +1,38 @@
+<header class="site-header">
+  <div class="brand-wrap">
+    <img class="logo" src="assets/logo.svg" alt="CaliberAlpha logo">
+    <div class="brand" aria-label="CaliberAlpha">
+      <span class="caliber">Caliber</span><span class="alpha">Alpha</span>
+    </div>
+  </div>
+  <button
+    class="nav-toggle"
+    type="button"
+    aria-label="Open menu"
+    aria-expanded="false"
+    aria-controls="site-nav"
+    onclick="var h=this.closest('.site-header'),n=h.querySelector('.site-nav'),o=!n.classList.contains('open');n.classList.toggle('open',o);this.classList.toggle('open',o);this.setAttribute('aria-expanded',o);this.setAttribute('aria-label',o?'Close menu':'Open menu');"
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <nav class="site-nav" id="site-nav" aria-label="Primary">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+  </nav>
+</header>
+<script>
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.site-nav.open').forEach(function (nav) {
+      nav.classList.remove('open');
+      var toggle = nav.parentNode.querySelector('.nav-toggle');
+      if (toggle) {
+        toggle.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open menu');
+      }
+    });
+  });
+</script>
