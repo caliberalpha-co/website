@@ -26,6 +26,10 @@
       margin: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: var(--text);
@@ -165,6 +169,57 @@
       align-items: center;
       justify-content: center;
       padding: 48px 16px 24px;
+    }
+
+    /* Arrow cue pointing down to the engineering log */
+    .scroll-cue {
+      align-self: center;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 20px;
+      border: 1px solid var(--card-border);
+      border-radius: 50%;
+      background: var(--card-bg);
+      color: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px) saturate(110%);
+      -webkit-backdrop-filter: blur(10px) saturate(110%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .scroll-cue svg {
+      display: block;
+      animation: scroll-cue-bob 2.2s ease-in-out infinite;
+    }
+
+    .scroll-cue:hover,
+    .scroll-cue:focus-visible {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.7);
+      background: rgba(12, 16, 22, 0.55);
+      outline: none;
+    }
+
+    @keyframes scroll-cue-bob {
+      0%, 100% {
+        transform: translateY(-2px);
+      }
+      50% {
+        transform: translateY(4px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .scroll-cue svg {
+        animation: none;
+      }
     }
 
     .hero-inner {
@@ -333,6 +388,11 @@
       .hero-inner {
         padding: 28px 18px 26px;
       }
+      .scroll-cue {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 16px;
+      }
       .site-footer {
         flex-direction: column;
         align-items: center;
@@ -431,6 +491,12 @@
           <p class="tagline" id="tagline">A wearable input device for a less intrusive, more capable user.</p>
         </div>
       </main>
+
+      <a class="scroll-cue" href="#log" aria-label="Scroll to the engineering log">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
     </div>
 
     <section class="log-section" id="log" aria-labelledby="log-title">
