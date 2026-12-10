@@ -72,7 +72,16 @@
       min-height: 100%;
       display: flex;
       flex-direction: column;
-      padding: 28px 28px 40px;
+      padding: 0 28px 40px;
+    }
+
+    /* First screen: header + hero fill the viewport */
+    .hero-screen {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding-top: 28px;
     }
 
     /* Company header */
@@ -235,6 +244,35 @@
       }
     }
 
+    /* Engineering log — full-screen embed below the hero */
+    .log-section {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      margin: 0 -28px;
+      background: #111111;
+    }
+
+    .log-section iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #111111;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .site-footer {
       width: 100%;
       max-width: 1120px;
@@ -269,7 +307,13 @@
 
     @media (max-width: 640px) {
       .page {
-        padding: 20px 18px 28px;
+        padding: 0 18px 28px;
+      }
+      .hero-screen {
+        padding-top: 20px;
+      }
+      .log-section {
+        margin: 0 -18px;
       }
       .site-header {
         gap: 12px;
@@ -376,16 +420,27 @@
   <div class="bg-overlay" aria-hidden="true"></div>
 
   <div class="page">
-    <div hx-get="partials/header.html" hx-trigger="load" hx-swap="outerHTML"></div>
+    <div class="hero-screen">
+      <div hx-get="partials/header.html" hx-trigger="load" hx-swap="outerHTML"></div>
 
-    <main class="hero">
-      <div class="hero-inner">
-        <div class="asset-wrap">
-          <img class="asset" src="assets/bracelet.gif" alt="CaliberAlpha 3D bracelet outline">
+      <main class="hero">
+        <div class="hero-inner">
+          <div class="asset-wrap">
+            <img class="asset" src="assets/bracelet.gif" alt="CaliberAlpha 3D bracelet outline">
+          </div>
+          <p class="tagline" id="tagline">A wearable input device for a less intrusive, more capable user.</p>
         </div>
-        <p class="tagline" id="tagline">A wearable input device for a less intrusive, more capable user.</p>
-      </div>
-    </main>
+      </main>
+    </div>
+
+    <section class="log-section" id="log" aria-labelledby="log-title">
+      <h2 class="visually-hidden" id="log-title">Engineering log</h2>
+      <iframe
+        src="https://wristband-log.fly.dev"
+        title="CaliberAlpha engineering log"
+        loading="lazy"
+      ></iframe>
+    </section>
 
     <div hx-get="partials/footer.html" hx-trigger="load" hx-swap="outerHTML"></div>
   </div>
