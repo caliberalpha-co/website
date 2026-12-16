@@ -1,0 +1,7 @@
+.git
+.gitignore
+.fly
+Dockerfile
+fly.toml
+README.md
+.DS_Store
