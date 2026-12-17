@@ -97,6 +97,25 @@
         width: 52px;
         height: 52px;
         flex: 0 0 auto;
+        filter: hue-rotate(0deg);
+        animation: logo-color-cycle 30s linear infinite;
+      }
+
+      /* The blue in the logo shifts to red and back over one 30s cycle. */
+      @keyframes logo-color-cycle {
+        0%,
+        100% {
+          filter: hue-rotate(0deg);
+        }
+        50% {
+          filter: hue-rotate(150deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .logo {
+          animation: none;
+        }
       }
 
       .brand {
