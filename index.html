@@ -145,16 +145,16 @@
       height: 52px;
       flex: 0 0 auto;
       filter: hue-rotate(0deg) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
-      animation: logo-color-cycle 30s linear infinite;
+      animation: logo-spectrum-cycle 30s linear infinite;
     }
 
-    /* The blue in the logo shifts to red and back over one 30s cycle. */
-    @keyframes logo-color-cycle {
-      0%, 100% {
+    /* A full 360° turn takes the blue through every hue and back to blue. */
+    @keyframes logo-spectrum-cycle {
+      0% {
         filter: hue-rotate(0deg) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
       }
-      50% {
-        filter: hue-rotate(150deg) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+      100% {
+        filter: hue-rotate(360deg) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
       }
     }
 
