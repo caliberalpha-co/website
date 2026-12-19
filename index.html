@@ -261,6 +261,16 @@
       overflow: visible;
     }
 
+    /* Interactive 3D armband embed */
+    .armband-frame {
+      display: block;
+      width: 100%;
+      height: clamp(360px, 55vh, 560px);
+      border: 0;
+      border-radius: 12px;
+      background: #12151c;
+    }
+
     /* Keep the placeholder image fully visible within its frame */
     .asset {
       display: block;
@@ -502,7 +512,7 @@
       <main class="hero">
         <div class="hero-inner">
           <div class="asset-wrap">
-            <img class="asset" src="assets/bracelet.gif" alt="CaliberAlpha 3D bracelet outline">
+            <iframe class="armband-frame" src="armband.html" title="Interactive modular wrist band" loading="lazy"></iframe>
           </div>
           <p class="tagline" id="tagline">A wearable input device for a less intrusive, more capable user.</p>
         </div>
@@ -549,7 +559,7 @@
 
     const layerA = document.getElementById('bg-a');
     const layerB = document.getElementById('bg-b');
-    const asset = document.querySelector('.asset');
+    const asset = document.querySelector('.asset'); // optional; absent when the 3D embed is used
     const tagline = document.getElementById('tagline');
     let index = 0;
     let showingA = true;
@@ -560,8 +570,10 @@
     }
 
     function setAssetContrast(scene) {
-      asset.classList.remove('contrast-dark', 'contrast-light');
-      asset.classList.add(scene.contrast);
+      if (asset) {
+        asset.classList.remove('contrast-dark', 'contrast-light');
+        asset.classList.add(scene.contrast);
+      }
       // Provisional contrast until the background image is sampled.
       isDarkBackground = scene.contrast === 'contrast-light';
       applyTaglineGradient();
