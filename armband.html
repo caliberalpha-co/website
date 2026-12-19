@@ -8,13 +8,13 @@ html,body{margin:0;height:100%;background:#12151c;font-family:system-ui,sans-ser
 #ui label{display:block;margin:4px 0}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="ui"><b>Modular wrist band</b>
-<label><input type="checkbox" id="shell"> Opaque outside layer</label>
+<div id="ui"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Modular wrist band</b><button id="min" aria-label="Minimize panel" aria-expanded="true" style="padding:0 6px">&minus;</button></div><div id="body">
+<label><input type="checkbox" id="shell" checked> Opaque outside layer</label>
 <label><input type="checkbox" id="foam" checked> Foam (g)</label>
 <div style="margin-top:6px">Add module:</div>
 <button data-add="e">Health (e)</button><button data-add="c">Capacitive (c)</button><button data-add="d">Top cap. (d)</button><button data-add="A">Battery (A)</button>
 <div style="margin-top:6px"><button id="rm">Remove selected</button><button id="reset">Reset</button></div>
-<div id="info" style="margin-top:8px;min-height:60px"></div></div>
+<div id="info" style="margin-top:8px;min-height:60px"></div></div></div>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -88,6 +88,7 @@ function apply(){shellMat.opacity=document.getElementById('shell').checked?1:.3;
  foam.visible=document.getElementById('foam').checked}
 ['shell','foam'].forEach(i=>document.getElementById(i).onchange=apply);
 document.getElementById('reset').onclick=reset;
+document.getElementById('min').onclick=e=>{const b=document.getElementById('body'),h=b.hidden=!b.hidden;e.target.innerHTML=h?'+':'&minus;';e.target.setAttribute('aria-expanded',!h);e.target.setAttribute('aria-label',h?'Expand panel':'Minimize panel')};
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const d=addModule(b.dataset.add);if(d)select(d)});
 document.getElementById('rm').onclick=()=>{if(sel)removeModule(sel);else info.textContent='Click a module first.'};
 addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&sel)removeModule(sel)});
